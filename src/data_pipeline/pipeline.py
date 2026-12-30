@@ -20,3 +20,13 @@ def process_csv(in_path, out_path):
             m = job_margin(float(r["quote"]), float(r["materials"]), float(r["labor_hours"]),
                            float(r.get("labor_rate") or 75), float(r.get("change_orders") or 0))
             w.writerow({**r, **m})
+def clean_contacts(rows):
+    seen, out = set(), []
+    for r in rows:
+        key = (r.get("email","").strip().lower() or r.get("phone","").strip())
+        if not key or key in seen: continue
+        seen.add(key)
+        out.append({**r, "name": r.get("name","").strip().title(),
+                    "town": r.get("town","").strip().title(),
+                    "county": r.get("county","").strip().title()})
+    return out
